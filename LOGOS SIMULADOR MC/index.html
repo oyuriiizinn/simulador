@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Masterclass Roleplay SIMULADOR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="brasileirao.png">
+<style>
+:root {
+  --primary: #167c56;
+  --secondary: #24272c;
+  --accent: #f6f8fa;
+  --white: #fff;
+  --shadow: 0 4px 24px rgba(34,139,34,0.11);
+  --radius: 18px;
+  --night-bg: #181c20;
+  --night-accent: #22272e;
+  --night-primary: #6be9c4;
+  --night-secondary: #b1b5bb;
+}
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(160deg, #167c56 0%, #24272c 100%);
+  min-height: 100vh;
+  color: var(--secondary);
+  transition: background 0.7s, color 0.5s;
+}
+body.night {
+  background: linear-gradient(160deg, var(--night-bg) 0%, #353c44 100%);
+  color: var(--night-secondary);
+}
+.container {
+  background: var(--accent);
+  max-width: 1100px;
+  margin: 36px auto;
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  padding: 32px 28px 22px 28px;
+  transition: background 0.5s;
+}
+body.night .container {
+  background: var(--night-accent);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+}
+.theme-toggle {
+  position: absolute;
+  right: 38px;
+  top: 38px;
+  z-index: 10;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 7px 22px 7px 22px;
+  font-size: 1.13em;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 11px #167c56cc;
+  transition: background .2s, color .2s;
+}
+body.night .theme-toggle {
+  background: var(--night-primary);
+  color: #222;
+  box-shadow: 0 2px 11px #6be9c4cc;
+}
+.header-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  margin-top: 0;
+}
+.header-main img {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px #167c56cc;
+  background: #fff;
+  object-fit: contain;
+}
+body.night .header-main img {
+  box-shadow: 0 2px 10px #6be9c4cc;
+  background: var(--night-bg);
+}
+h1 {
+  text-align: center;
+  font-size: 2.5em;
+  font-weight: 900;
+  margin-bottom: 0;
+  letter-spacing: 3px;
+  color: var(--primary);
+  transition: color 0.5s;
+}
+body.night h1 { color: var(--night-primary); }
+.teams-selection {
+  display: flex;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 22px;
+}
+.team-card {
+  flex: 1;
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px 14px 18px 14px;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.09);
+  min-width: 270px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: background 0.5s;
+}
+body.night .team-card {
+  background: var(--night-accent);
+  box-shadow: 0 2px 14px #181c20;
+}
+.team-card label {
+  font-weight: 700;
+  margin-bottom: 5px;
+  font-size: 1.1em;
+  color: var(--primary);
+  transition: color 0.5s;
+}
+body.night .team-card label { color: var(--night-primary); }
+.team-logo {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 1px 8px #ddd;
+  border: 2px solid var(--accent);
+  background: #fff;
+  transition: box-shadow 0.5s, background 0.5s;
+}
+body.night .team-logo {
+  border: 2px solid var(--night-primary);
+  background: var(--night-bg);
+  box-shadow: 0 1px 8px #6be9c4cc;
+}
+select, input[type="number"], input[type="range"] {
+  width: 100%;
+  padding: 7px;
+  margin-bottom: 12px;
+  border-radius: 7px;
+  border: 1px solid #d0d0d0;
+  font-size: 1.05em;
+  background: #f8f8f8;
+  box-sizing: border-box;
+  transition: background 0.5s, border 0.5s;
+}
+body.night select, body.night input[type="number"], body.night input[type="range"] {
+  background: #23282f;
+  border: 1px solid #6be9c4;
+  color: var(--night-primary);
+}
+.edit-squad-btn {
+  margin-top: 7px;
+  padding: 4px 16px;
+  border-radius: 7px;
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 1em;
+  box-shadow: 0 1px 4px #ddd;
+  transition: background .2s, color .2s;
+}
+.edit-squad-btn:hover { background: #115c40; }
+body.night .edit-squad-btn {
+  background: var(--night-primary);
+  color: #222;
+  box-shadow: 0 1px 4px #6be9c4cc;
+}
+.sim-options {
+  margin: 28px 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 38px;
+  justify-content: center;
+}
+.sim-btn {
+  margin-left: 16px;
+  background: #3ba762;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 34px;
+  font-size: 1.2em;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 6px #ddd;
+  transition: background .2s, color .2s;
+}
+.sim-btn:hover { background: #167c56; }
+body.night .sim-btn {
+  background: var(--night-primary);
+  color: #222;
+  box-shadow: 0 1px 6px #6be9c4cc;
+}
+.stop-btn {
+  margin-left: 16px;
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 34px;
+  font-size: 1.1em;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 6px #ddd;
+  transition: background .2s, color .2s;
+  display: none;
+}
+.stop-btn:hover { background: #c0392b; }
+body.night .stop-btn {
+  background: #ff8181;
+  color: #222;
+  box-shadow: 0 1px 6px #ff8181cc;
+}
+.results {
+  background: var(--white);
+  border-radius: var(--radius);
+  margin: 20px 0;
+  padding: 18px 15px 18px 15px;
+  box-shadow: var(--shadow);
+  display: none;
+  transition: background 0.5s;
+}
+body.night .results {
+  background: var(--night-accent);
+  box-shadow: 0 1px 10px #181c20;
+}
+.scoreboard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 62px;
+  font-size: 2em;
+  margin-bottom: 10px;
+  margin-top: 3px;
+  font-weight: 700;
+  transition: color 0.5s;
+  position: relative;
+}
+.score-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 1.1em;
+}
+.publico-header {
+  position: absolute;
+  left: 50%;
+  top: -95px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 300px;
+  z-index: 2;
+}
+.publico-header img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  margin-bottom: 3px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px #167c56cc;
+}
+body.night .publico-header img {
+  background: var(--night-bg);
+  box-shadow: 0 2px 8px #6be9c4cc;
+}
+.publico-info {
+  background: #e2f6ed;
+  padding: 9px 18px;
+  border-radius: 12px;
+  box-shadow: 0 1px 7px #e2f6ed;
+  font-size: 11px;
+  text-align: center;
+  font-weight: 400;
+  color: #333;
+}
+body.night .publico-info {
+  background: #23282f;
+  color: #6be9c4;
+  box-shadow: 0 1px 7px #23282f;
+}
+.crowd-label, .money-label {
+  font-size: 1.09em;
+  margin-top: 4px;
+  margin-bottom: 4px;
+  color: var(--primary);
+  transition: color 0.5s;
+}
+body.night .crowd-label, body.night .money-label { color: var(--night-primary);}
+.chrono {
+  text-align: center;
+  font-size: 1.18em;
+  font-weight: 500;
+  margin: 0 0 14px 0;
+  letter-spacing: 1px;
+  color: #444;
+  background: #e2f6ed;
+  border-radius: 10px;
+  padding: 7px 0;
+  box-shadow: 0 1px 7px #e2f6ed;
+  transition: background 0.5s, color 0.5s;
+}
+body.night .chrono {
+  color: #6be9c4;
+  background: #23282f;
+  box-shadow: 0 1px 7px #23282f;
+}
+.logs-section {
+  display: flex;
+  gap: 16px;
+  margin-top: 9px;
+}
+.match-log {
+  flex: 1;
+  background: #e2f6ed;
+  border-radius: 11px;
+  padding: 11px 10px 11px 10px;
+  min-height: 120px;
+  box-shadow: 0 1px 9px #d8e3e6;
+  transition: background 0.5s;
+}
+body.night .match-log {
+  background: #23282f;
+  box-shadow: 0 1px 9px #23282f;
+  color: #6be9c4;
+}
+.match-log-title { font-weight: 700; color: var(--primary); margin-bottom: 7px; transition: color 0.5s;}
+body.night .match-log-title { color: var(--night-primary);}
+.event {
+  margin-bottom: 6px;
+  font-size: 1em;
+  animation: fadeIn .7s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(18px);}
+  to { opacity: 1; transform: translateY(0);}
+}
+.goal-event { color: #0c4a67; font-weight: bold; }
+body.night .goal-event { color: #6be9c4;}
+.assist-label { color: #167c56; font-style: italic; font-weight: 500;}
+body.night .assist-label { color: #6be9c4;}
+.card-yellow { color: #fbc02d; font-weight: 600;}
+.card-red { color: #c62828; font-weight: 700;}
+.injury-event { color: #ad1457; font-weight: 700;}
+.table-section {
+  background: var(--white);
+  border-radius: var(--radius);
+  margin: 24px 0 0 0;
+  padding: 18px 12px 20px 12px;
+  box-shadow: var(--shadow);
+  transition: background 0.5s;
+}
+body.night .table-section {
+  background: var(--night-accent);
+  box-shadow: 0 2px 12px #181c20cc;
+}
+.table-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 2px;
+  margin-top: 0;
+}
+.table-title-row img {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  box-shadow: 0 1px 5px #167c56cc;
+  background: #fff;
+  object-fit: contain;
+}
+body.night .table-title-row img {
+  box-shadow: 0 1px 5px #6be9c4cc;
+  background: var(--night-bg);
+}
+.table-title {
+  font-size: 1.34em;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: 1px;
+  transition: color 0.5s;
+}
+body.night .table-title { color: var(--night-primary);}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  background: #f6f8fa;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: background 0.5s;
+}
+body.night table { background: #23282f; }
+th, td {
+  border: none;
+  padding: 8px 7px;
+  text-align: center;
+  transition: background 0.5s, color 0.5s;
+}
+th {
+  background: #e2f6ed;
+  color: var(--primary);
+  font-weight: 800;
+  transition: background 0.5s, color 0.5s;
+}
+body.night th { background: #23282f; color: var(--night-primary);}
+tr {
+  border-bottom: 1px solid #e3e3e3;
+  transition: background 0.5s;
+}
+tr:last-child { border-bottom: none; }
+.club-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.club-logo-table {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+  box-shadow: 0 1px 5px #ddd;
+  border: 1px solid #e2f6ed;
+  transition: background 0.5s, box-shadow 0.5s;
+}
+body.night .club-logo-table {
+  background: var(--night-bg);
+  box-shadow: 0 1px 5px #6be9c4cc;
+  border: 1px solid #6be9c4;
+}
+.tr-blue { background: #b1e3fc !important; }
+.tr-yellow { background: #fff9c4 !important; }
+.tr-green { background: #2d7a4d !important; color: #fff !important;}
+body.night .tr-green { background: #167c56 !important;}
+.tr-red { background: #ffdde0 !important; }
+body.night .tr-blue { background: #134d6b !important; color: #fff !important;}
+body.night .tr-yellow { background: #7a6c2d !important; color: #fff !important;}
+body.night .tr-red { background: #6b1313 !important; color: #fff !important;}
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  left: 0; top: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.36);
+  align-items: center;
+  justify-content: center;
+  transition: background 0.5s;
+}
+.modal-content {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 30px 22px 20px 22px;
+  min-width: 340px;
+  max-width: 95vw;
+  position: relative;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.13);
+  transition: background 0.5s;
+}
+body.night .modal-content {
+  background: var(--night-accent);
+  box-shadow: 0 4px 24px #181c20cc;
+}
+.close-modal {
+  position: absolute;
+  top: 10px; right: 18px;
+  background: none;
+  border: none;
+  font-size: 1.6em;
+  cursor: pointer;
+  color: #c62828;
+}
+.add-player-btn {
+  margin-top: 8px;
+  background: #167c56;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.5s, color 0.5s;
+}
+.add-player-btn:hover { background: #115c40; }
+body.night .add-player-btn { background: var(--night-primary); color: #222;}
+.player-list {
+  margin-bottom: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.player-list li {
+  margin-bottom: 4px;
+  font-size: 1em;
+}
+.remove-player {
+  margin-left: 10px;
+  color: #d32f2f;
+  cursor: pointer;
+  font-size: 1.05em;
+  font-weight: bold;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  background: #e2f6ed;
+}
+::-webkit-scrollbar-thumb {
+  background: #c8e6c9;
+  border-radius: 7px;
+}
+@media(max-width:900px){
+  .teams-selection { flex-direction: column; gap: 18px; }
+  .scoreboard { gap: 18px; font-size: 1.4em;}
+  .logs-section { flex-direction: column; gap: 9px;}
+  .theme-toggle { right: 20px; top: 20px;}
+  .publico-header { min-width: 190px; top: -120px; }
+}
+
+/* Cores das posições */
+.pos-GK { color: #222; background: #eee; border-radius: 3px; padding: 0 4px;}
+.pos-ZAG { color: #8000ff; font-weight: bold; }
+.pos-MC { color: #1c8c1c; font-weight: bold; }
+.pos-ATA { color: #c62828; font-weight: bold; }
+
+.mvp-anim {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  animation: fadeInMVP 2s;
+  margin: 24px 0;
+}
+@keyframes fadeInMVP {
+  from { opacity: 0; transform: scale(0.7);}
+  to { opacity: 1; transform: scale(1);}
+}
+.mvp-img { width: 80px; height: 80px; border-radius: 50%; box-shadow: 0 2px 18px #167c56; object-fit: cover; }
+.mvp-name { font-size: 1.5em; font-weight: 900; color: #167c56; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">🌙 Noturno</button>
+<div class="container">
+  <div class="header-main">
+    <h1>MASTERCLASS ROLEPLAY SIMULADOR</h1>
+    <img src="brasileirao.png" alt="Brasileirão">
+  </div>
+  <div class="teams-selection">
+    <div class="team-card" id="away-team-card">
+      <label for="teamA">Clube Visitante</label>
+      <img class="team-logo" id="logoA" src="" alt="Logo Clube Visitante">
+      <select id="teamA"></select>
+      <label for="forceA">Força do time (0-5): <span id="forceA-val">3</span></label>
+      <input type="range" id="forceA" min="0" max="5" value="3">
+      <button class="edit-squad-btn" onclick="editSquad('A')">Editar escalação</button>
+    </div>
+    <div class="team-card" id="home-team-card">
+      <label for="teamB">Clube da Casa</label>
+      <img class="team-logo" id="logoB" src="" alt="Logo Clube da Casa">
+      <select id="teamB"></select>
+      <label for="forceB">Força do time (0-5): <span id="forceB-val">3</span></label>
+      <input type="range" id="forceB" min="0" max="5" value="3">
+      <button class="edit-squad-btn" onclick="editSquad('B')">Editar escalação</button>
+    </div>
+  </div>
+  <div class="sim-options">
+    <label for="speed">Velocidade da Simulação:</label>
+    <select id="speed">
+      <option value="minima">1x (60s)</option>
+      <option value="media">2x (30s)</option>
+      <option value="ultra">Ultra (Instantâneo)</option>
+    </select>
+    <button class="sim-btn" onclick="startSimulation()">Simular Partida</button>
+    <button class="stop-btn" id="stopBtn" onclick="stopSimulation()">Parar Simulação</button>
+  </div>
+  <div class="results" id="results"></div>
+  <div class="table-section">
+    <div class="table-title-row">
+      <span class="table-title">Brasileirão</span>
+      <img src="brasil.png" alt="Brasil">
+    </div>
+    <div class="table-scroll"><div id="table"></div></div>
+  </div>
+</div>
+<!-- Modal de edição de escalação -->
+<div class="modal" id="squadModal">
+  <div class="modal-content">
+    <button class="close-modal" onclick="closeModal()">×</button>
+    <h2 id="modalTitle">Editar Escalação</h2>
+    <ul class="player-list" id="playerList"></ul>
+    <div style="margin-top:8px;">
+      <input type="text" id="newPlayerName" placeholder="Nome do novo jogador" style="width:33%">
+      <input type="number" id="newPlayerNumber" placeholder="Camisa" min="1" max="99" style="width:20%">
+      <select id="newPlayerPos" style="width:33%">
+        <option value="GK">GK</option>
+        <option value="ZAG">ZAG</option>
+        <option value="MC">MC</option>
+        <option value="ATA">ATA</option>
+      </select>
+      <button class="add-player-btn" onclick="addPlayer()">Adicionar jogador</button>
+    </div>
+  </div>
+</div>
+<!-- MVP final da partida -->
+<div id="mvpArea"></div>
+<!-- Áudio gol -->
+<audio id="goalAudio" src="https://cdn.pixabay.com/audio/2022/03/15/audio_115b6b7a5c.mp3"></audio>
+<script>
+// Adiciona posições e camisa padrão aos jogadores reais
+function defaultPlayers(jogadores) {
+  const posList = ["GK","ZAG","MC","ATA"];
+  return jogadores.map((nome, i) => ({
+    nome,
+    camisa: i + 1,
+    pos: posList[i % 4]
+  }));
+}
+const clubes = [
+  {nome:"Atlético‑MG", logo:"atletico-mg.png", estadio:"Arena MRV", capacidade:46000, jogadores:defaultPlayers(["Everson","Arana","Hulk","Paulinho","Zaracho","Alan Franco","Otávio","Mauricio Lemos","Bruno Fuchs","Igor Rabello","Matheus Mendes"])},
+  {nome:"Bahia", logo:"Bahia.png", estadio:"Fonte Nova", capacidade:48000, jogadores:defaultPlayers(["Marcos Felipe","Rezende","Cauly","Everton Ribeiro","Thaciano","Jean Lucas","Ademir","Kanu","Gabriel Xavier","David Duarte","Rafael Ratão"])},
+  {nome:"Botafogo", logo:"Botafogo.png", estadio:"Nilton Santos", capacidade:47000, jogadores:defaultPlayers(["John","Tiquinho Soares","Eduardo","Marçal","Lucas Perri","Victor Sá","Matheus Nascimento","Hugo","PK","Danilo Barbosa","Gregore"])},
+  {nome:"Bragantino", logo:"Bragantino.png", estadio:"Nabi Abi Chedid", capacidade:17000, jogadores:defaultPlayers(["Cleiton","Eduardo Santos","Juninho Capixaba","Lucas Evangelista","Vitinho","Eric Ramires","Helinho","Matheus Fernandes","Thiago Borbas","Alerrandro","Léo Realpe"])},
+  {nome:"Ceará", logo:"ceara.png", estadio:"Arena Castelão", capacidade:63600, jogadores:defaultPlayers(["Richard","Messias","Castiillo","Saulo Mineiro","Eric","Richardson","Willyan","David Ricardo","Guilherme Bissoli","Bruno Pacheco","Janderson"])},
+  {nome:"Corinthians", logo:"Corinthians.png", estadio:"Neo Química Arena", capacidade:49200, jogadores:defaultPlayers(["Carlos Miguel","Fagner","Cássio","Gil","Fausto Vera","Rojas","Yuri Alberto","Matheus Bidu","Wesley","Paulinho","Maycon"])},
+  {nome:"Cruzeiro", logo:"Cruzeiro.png", estadio:"Mineirão", capacidade:61000, jogadores:defaultPlayers(["Rafael Cabral","William","Matheus Pereira","Lucas Silva","Arthur Gomes","Bruno Rodrigues","Ramiro","Filipe Machado","Oliveira","Lucas Oliveira","Zé Ivaldo"])},
+  {nome:"Flamengo", logo:"Flamengo.png", estadio:"Maracanã", capacidade:78838, jogadores:defaultPlayers(["Rossi","Fabrício Bruno","Arrascaeta","Pedro","Gerson","Gabigol","Everton Cebolinha","Pulgar","David Luiz","Léo Pereira","Bruno Henrique"])},
+  {nome:"Fluminense", logo:"Fluminense.png", estadio:"Maracanã", capacidade:78838, jogadores:defaultPlayers(["Fábio","Marcelo","Jhon Arias","André","Ganso","Lima","Samuel Xavier","Manoel","Keno","Alexsander","Felipe Melo"])},
+  {nome:"Fortaleza", logo:"Fortaleza.png", estadio:"Arena Castelão", capacidade:63600, jogadores:defaultPlayers(["João Ricardo","Tinga","Lucero","Pochettino","Hércules","Caio Alexandre","Yago Pikachu","Bruno Pacheco","Zé Welison","Calebe","Marinho"])},
+  {nome:"Grêmio", logo:"gremio.png", estadio:"Arena do Grêmio", capacidade:60540, jogadores:defaultPlayers(["Marchesín","Kannemann","Cristaldo","Ferreira","Galdino","Carballo","Villasanti","Reinaldo","Fábio","Rodrigues","João Pedro"])},
+  {nome:"Internacional", logo:"Internacional.png", estadio:"Beira-Rio", capacidade:50000, jogadores:defaultPlayers(["Rochet","Renê","Alan Patrick","Enner Valencia","Mauricio","Johnny","Bustos","Vitão","Wanderson","Aránguiz","Gabriel Mercado"])},
+  {nome:"Juventude", logo:"Juventude.png", estadio:"Alfredo Jaconi", capacidade:23000, jogadores:defaultPlayers(["Gabriel","Kelvin","Lucas Barbosa","Lucas Souza","Danilo Boza","Rodrigo","Wesley","Jean Carlos","Jadson","Matheus Vargas","Guilherme Parede"])},
+  {nome:"Mirassol", logo:"Mirassol.png", estadio:"Municipal de Mirassol", capacidade:15300, jogadores:defaultPlayers(["Mairon","Danielzinho","Matheus Oliveira","Rodrigo","Igor Henrique","Fábio","Vinicius Mingotti","João Victor","Silva","Yuri","Gabriel Taliari"])},
+  {nome:"Palmeiras", logo:"Palmeiras.png", estadio:"Allianz Parque", capacidade:43800, jogadores:defaultPlayers(["Weverton","Dudu","Raphael Veiga","Endrick","Zé Rafael","Murilo","Gustavo Gómez","Mayke","Piquerez","Gabriel Menino","Rony"])},
+  {nome:"Santos", logo:"Santos.png", estadio:"Vila Belmiro", capacidade:16798, jogadores:defaultPlayers(["João Paulo","Lucas Pires","Marcos Leonardo","Soteldo","Jean Mota","Madson","Felipe Jonatan","Sandry","Vinicius Zanocelo","Ângelo","Bruno Oliveira"])},
+  {nome:"São Paulo", logo:"saopaulo.png", estadio:"Morumbi", capacidade:66000, jogadores:defaultPlayers(["Rafael","Lucas","Luciano","Calleri","Alisson","Rodrigo Nestor","Wellington Rato","Diego Costa","Arboleda","Pablo Maia","Igor Vinícius"])},
+  {nome:"Sport", logo:"Sport.png", estadio:"Ilha do Retiro", capacidade:32000, jogadores:defaultPlayers(["Denis","Chico","Love","Ewerthon","Edinho","Felipinho","Alan Ruiz","Lucas Ramon","Fabinho","Wagner Love","Renzo"])},
+  {nome:"Vasco", logo:"Vasco.png", estadio:"São Januário", capacidade:22000, jogadores:defaultPlayers(["Léo Jardim","Gabriel Pec","Payet","Vegetti","Paulinho","Medel","Lucas Piton","Zé Gabriel","Mateus Carvalho","Praxedes","João Victor"])},
+  {nome:"Vitória", logo:"vitoria.png", estadio:"Barradão", capacidade:30000, jogadores:defaultPlayers(["Lucas Arcanjo","Osvaldo","Wellington Nem","Rodrigo Andrade","Zeca","Léo Gamalho","Camutanga","Matheus Gonçalves","Giovani","Marcelo","João Victor"])}
+];
+let tabela = clubes.map(clube => ({
+  clube: clube.nome,
+  logo: clube.logo,
+  pts: 0,
+  jogos: 0,
+  v: 0,
+  e: 0,
+  d: 0,
+  gp: 0,
+  gc: 0,
+  saldo: 0
+}));
+let escalaçõesExtras = {};
+function populateTeams() {
+  let selectA = document.getElementById('teamA');
+  let selectB = document.getElementById('teamB');
+  selectA.innerHTML = '';
+  selectB.innerHTML = '';
+  clubes.forEach((clube,i) => {
+    let optA = document.createElement('option');
+    optA.value = i; optA.textContent = clube.nome;
+    selectA.appendChild(optA);
+    let optB = document.createElement('option');
+    optB.value = i; optB.textContent = clube.nome;
+    selectB.appendChild(optB);
+  });
+  updateLogos();
+}
+function updateLogos() {
+  let idxA = document.getElementById('teamA').value;
+  let idxB = document.getElementById('teamB').value;
+  document.getElementById('logoA').src = clubes[idxA].logo;
+  document.getElementById('logoB').src = clubes[idxB].logo;
+}
+document.getElementById('teamA').addEventListener('change', updateLogos);
+document.getElementById('teamB').addEventListener('change', updateLogos);
+document.getElementById('forceA').addEventListener('input', function() {
+  document.getElementById('forceA-val').textContent = this.value;
+});
+document.getElementById('forceB').addEventListener('input', function() {
+  document.getElementById('forceB-val').textContent = this.value;
+});
+let modalTeam = null;
+function editSquad(side) {
+  modalTeam = side;
+  let idx = document.getElementById(side==='A'?'teamA':'teamB').value;
+  let clube = clubes[idx];
+  let extra = escalaçõesExtras[clube.nome] || [];
+  let jogadores = [...clube.jogadores, ...extra];
+  let ul = document.getElementById('playerList');
+  ul.innerHTML = '';
+  jogadores.forEach((jogador, i) => {
+    let li = document.createElement('li');
+    li.innerHTML = `
+      <input type="text" value="${jogador.nome}" data-idx="${i}" class="edit-nome" style="width:40%">
+      <input type="number" value="${jogador.camisa||""}" min="1" max="99" data-idx="${i}" class="edit-camisa" style="width:15%">
+      <select data-idx="${i}" class="edit-pos" style="width:28%">
+        <option value="GK" ${jogador.pos==="GK"?"selected":""}>GK</option>
+        <option value="ZAG" ${jogador.pos==="ZAG"?"selected":""}>ZAG</option>
+        <option value="MC" ${jogador.pos==="MC"?"selected":""}>MC</option>
+        <option value="ATA" ${jogador.pos==="ATA"?"selected":""}>ATA</option>
+      </select>
+      ${i>=clube.jogadores.length ? `<span class="remove-player" onclick="removePlayer(${i-clube.jogadores.length})">×</span>`:""}
+    `;
+    ul.appendChild(li);
+  });
+  setTimeout(()=>{
+    document.querySelectorAll('.edit-nome').forEach(inp=>{
+      inp.onchange = function(){
+        let idx = parseInt(this.dataset.idx);
+        if(idx<clube.jogadores.length) clube.jogadores[idx].nome = this.value;
+        else extra[idx-clube.jogadores.length].nome = this.value;
+      }
+    });
+    document.querySelectorAll('.edit-camisa').forEach(inp=>{
+      inp.onchange = function(){
+        let idx = parseInt(this.dataset.idx);
+        if(idx<clube.jogadores.length) clube.jogadores[idx].camisa = parseInt(this.value);
+        else extra[idx-clube.jogadores.length].camisa = parseInt(this.value);
+      }
+    });
+    document.querySelectorAll('.edit-pos').forEach(sel=>{
+      sel.onchange = function(){
+        let idx = parseInt(this.dataset.idx);
+        if(idx<clube.jogadores.length) clube.jogadores[idx].pos = this.value;
+        else extra[idx-clube.jogadores.length].pos = this.value;
+      }
+    });
+  },100);
+  document.getElementById('newPlayerName').value = '';
+  document.getElementById('newPlayerNumber').value = '';
+  document.getElementById('newPlayerPos').value = 'GK';
+  escalaçõesExtras[clube.nome] = extra;
+  document.getElementById('modalTitle').textContent = `Editar escalação - ${clube.nome}`;
+  document.getElementById('squadModal').style.display = 'flex';
+}
+function addPlayer() {
+  let name = document.getElementById('newPlayerName').value.trim();
+  let num = parseInt(document.getElementById('newPlayerNumber').value);
+  let pos = document.getElementById('newPlayerPos').value;
+  if(!name || !num || !pos) return;
+  let idx = document.getElementById(modalTeam==='A'?'teamA':'teamB').value;
+  let clube = clubes[idx];
+  escalaçõesExtras[clube.nome] = escalaçõesExtras[clube.nome] || [];
+  escalaçõesExtras[clube.nome].push({nome:name, camisa:num, pos:pos});
+  editSquad(modalTeam);
+}
+function removePlayer(idx) {
+  let clubIdx = document.getElementById(modalTeam==='A'?'teamA':'teamB').value;
+  let clube = clubes[clubIdx];
+  let extra = escalaçõesExtras[clube.nome] || [];
+  extra.splice(idx,1);
+  escalaçõesExtras[clube.nome] = extra;
+  editSquad(modalTeam);
+}
+function closeModal() {
+  document.getElementById('squadModal').style.display = 'none';
+}
+let simTimer = null;
+let simStopped = false;
+const stopBtn = document.getElementById('stopBtn');
+function startSimulation() {
+  simStopped = false;
+  stopBtn.style.display = 'inline-block';
+  let idxA = parseInt(document.getElementById('teamA').value);
+  let idxB = parseInt(document.getElementById('teamB').value);
+  if(idxA === idxB) { alert("Escolha clubes diferentes!"); stopBtn.style.display = 'none'; return; }
+  let clubeA = clubes[idxA], clubeB = clubes[idxB];
+  let forceA = Number(document.getElementById('forceA').value);
+  let forceB = Number(document.getElementById('forceB').value);
+  let crowd = Math.floor(Math.random()*((clubeB.capacidade-10000))+10000);
+  if(clubeB.capacidade > 20000 && crowd > 20000) { forceB += 1; forceA -= 1; }
+  let jogadoresA = [...clubeA.jogadores, ...(escalaçõesExtras[clubeA.nome]||[])];
+  let jogadoresB = [...clubeB.jogadores, ...(escalaçõesExtras[clubeB.nome]||[])];
+  let moneyA = Math.floor(Math.random()*119)+1;
+  let moneyB = Math.floor(Math.random()*119)+1;
+  let speed = document.getElementById('speed').value;
+  let resultado = simularPartida(clubeA, clubeB, forceA, forceB, jogadoresA, jogadoresB, crowd);
+  atualizaTabela(idxA, idxB, resultado.golsA, resultado.golsB);
+  exibeResultado(clubeA, clubeB, resultado, crowd, moneyA, moneyB, speed);
+}
+function stopSimulation() {
+  simStopped = true;
+  stopBtn.style.display = 'none';
+  if(simTimer) clearTimeout(simTimer);
+}
+function simularPartida(clubeA, clubeB, forceA, forceB, jogadoresA, jogadoresB, crowd) {
+  // chances de posição
+  const posChances = { GK: {gol:1, ass:1}, ZAG:{gol:2,ass:3}, MC:{gol:3,ass:5}, ATA:{gol:5,ass:3} };
+  let chanceA = 45 + forceA*10 + Math.floor(Math.random()*7)-3;
+  let chanceB = 45 + forceB*10 + Math.floor(Math.random()*7)-3;
+  if(Math.abs(forceA-forceB)<=1) { chanceA -= 7; chanceB -= 7; }
+  let total = chanceA+chanceB;
+  let golsA = 0, golsB = 0;
+  let eventos = [];
+  let minutosPartida = 90;
+  let jogadoresGolA = jogadoresA.map(j => ({...j, gols:0, ass:0, idx:'A'}));
+  let jogadoresGolB = jogadoresB.map(j => ({...j, gols:0, ass:0, idx:'B'}));
+  let golsPossiveis = Math.floor(Math.random()*(Math.max(forceA,forceB)+2))+Math.floor((forceA+forceB)/3);
+  let golsEventos = [];
+  for(let i=0; i<golsPossiveis; i++) {
+    let rand = Math.random()*total;
+    let minuto = Math.min(90, Math.floor(Math.random()*minutosPartida)+1);
+    let list, listAssist;
+    if(rand < chanceA) { list = jogadoresGolA; golsA++; }
+    else { list = jogadoresGolB; golsB++; }
+    // Autor do gol
+    let chances = list.map(j=> {
+      let base = posChances[j.pos]?.gol||1;
+      if(j.idx && escalaçõesExtras[(rand<chanceA?clubeA.nome:clubeB.nome)]?.find(x=>x.nome==j.nome)) base *= 2;
+      return base;
+    });
+    let sum = chances.reduce((a,b)=>a+b,0);
+    let r = Math.random()*sum;
+    let autorIdx = chances.findIndex((ch,cidx)=>{
+      r -= ch;
+      return r<0;
+    });
+    let autor = list[autorIdx];
+    autor.gols++;
+    // Assistência
+    listAssist = list.filter((_,idx)=>idx!==autorIdx);
+    let chancesAssist = listAssist.map(j=>{
+      let base = posChances[j.pos]?.ass||1;
+      if(j.idx && escalaçõesExtras[(rand<chanceA?clubeA.nome:clubeB.nome)]?.find(x=>x.nome==j.nome)) base *= 2;
+      return base;
+    });
+    let sumAss = chancesAssist.reduce((a,b)=>a+b,0);
+    let rAss = Math.random()*sumAss;
+    let assistIdx = chancesAssist.findIndex((ch,cidx)=>{
+      rAss -= ch;
+      return rAss<0;
+    });
+    let assist = listAssist.length>0 ? listAssist[assistIdx] : null;
+    if(assist) assist.ass++;
+    let evento = {type:'goal', time:rand<chanceA?'A':'B', autor, assist, minuto};
+    eventos.push(evento);
+    golsEventos.push(evento);
+  }
+  // Cartões e lesões
+  let totalEventos = Math.floor(golsPossiveis/2)+2;
+  for(let i=0; i<totalEventos; i++) {
+    let eventoRand = Math.random();
+    let time = Math.random() < 0.5 ? 'A' : 'B';
+    let list = time==='A'?jogadoresGolA:jogadoresGolB;
+    let jogador = list[Math.floor(Math.random()*list.length)];
+    let minuto = Math.min(90, Math.floor(Math.random()*minutosPartida)+1);
+    if(eventoRand<0.37) continue;
+    else if(eventoRand<0.67) {
+      eventos.push({type:'yellow', time, autor:jogador, minuto});
+    } else if(eventoRand<0.86) {
+      eventos.push({type:'red', time, autor:jogador, minuto});
+    } else {
+      eventos.push({type:'injury', time, autor:jogador, minuto});
+    }
+  }
+  eventos = eventos.sort((a,b)=>a.minuto-b.minuto||a.type.localeCompare(b.type));
+  golsEventos = golsEventos.sort((a,b)=>a.minuto-b.minuto);
+  let jogadoresMatch = [...jogadoresGolA, ...jogadoresGolB];
+  return {golsA, golsB, eventos, golsEventos, jogadoresMatch};
+}
+function exibeResultado(clubeA, clubeB, resultado, crowd, moneyA, moneyB, speed) {
+  let res = document.getElementById('results');
+  res.style.display = 'block';
+  let placarA = 0, placarB = 0;
+  res.innerHTML = `
+    <div class="scoreboard" id="scoreboard" style="margin-top:90px;">
+      <div class="publico-header" id="publicoHeader">
+        <img src="estadio.png" alt="Estádio">
+        <div class="publico-info">
+          <strong>Nome:</strong> ${clubeB.estadio}<br>
+          <strong>Público:</strong> ${crowd.toLocaleString('pt-BR')}
+        </div>
+      </div>
+      <div class="score-label">
+        <img class="team-logo" src="${clubeA.logo}" alt="logo" style="width:38px">
+        <div>${clubeA.nome}</div>
+        <div id="placarA"><b>0</b></div>
+      </div>
+      <span>X</span>
+      <div class="score-label">
+        <img class="team-logo" src="${clubeB.logo}" alt="logo" style="width:38px">
+        <div>${clubeB.nome}</div>
+        <div id="placarB"><b>0</b></div>
+      </div>
+    </div>
+    <div class="money-label">${clubeA.nome}: R$ ${moneyA}M &nbsp; | &nbsp; ${clubeB.nome}: R$ ${moneyB}M</div>
+    <div class="chrono" id="chrono">00:00</div>
+    <div class="logs-section">
+      <div class="match-log" id="logA"><div class="match-log-title">${clubeA.nome}</div></div>
+      <div class="match-log" id="logB"><div class="match-log-title">${clubeB.nome}</div></div>
+    </div>
+    <div id="mvpArea"></div>
+  `;
+  let logA = document.getElementById('logA');
+  let logB = document.getElementById('logB');
+  let chrono = document.getElementById('chrono');
+  let placarAEl = document.getElementById('placarA');
+  let placarBEl = document.getElementById('placarB');
+  let eventos = resultado.eventos;
+  let golsEventos = resultado.golsEventos;
+  let minutoAtual = 0;
+  logA.innerHTML = `<div class="match-log-title">${clubeA.nome}</div>`;
+  logB.innerHTML = `<div class="match-log-title">${clubeB.nome}</div>`;
+  if(speed==='ultra') {
+    chrono.textContent = "90:00";
+    placarAEl.innerHTML = `<b>${resultado.golsA}</b>`;
+    placarBEl.innerHTML = `<b>${resultado.golsB}</b>`;
+    eventos.forEach(ev => showEvent(ev, logA, logB));
+    renderTabela();
+    showMVP(resultado.jogadoresMatch);
+    stopBtn.style.display = 'none';
+    return;
+  }
+  let duration = (speed==='minima'?60:30)*1000;
+  let interval = duration/90;
+  let evIdx = 0, golIdx = 0;
+  function nextTick() {
+    if(simStopped) return;
+    minutoAtual++;
+    chrono.textContent = (minutoAtual<10?"0":"")+minutoAtual+":00";
+    while(evIdx < eventos.length && eventos[evIdx].minuto <= minutoAtual) {
+      showEvent(eventos[evIdx], logA, logB, true);
+      evIdx++;
+    }
+    while(golIdx < golsEventos.length && golsEventos[golIdx].minuto <= minutoAtual) {
+      if(golsEventos[golIdx].time==='A') placarA++;
+      else placarB++;
+      placarAEl.innerHTML = `<b>${placarA}</b>`;
+      placarBEl.innerHTML = `<b>${placarB}</b>`;
+      golIdx++;
+      document.getElementById('goalAudio').play();
+    }
+    if(minutoAtual<90) {
+      simTimer = setTimeout(nextTick, interval);
+    } else {
+      chrono.textContent = "90:00";
+      placarAEl.innerHTML = `<b>${resultado.golsA}</b>`;
+      placarBEl.innerHTML = `<b>${resultado.golsB}</b>`;
+      renderTabela();
+      showMVP(resultado.jogadoresMatch);
+      stopBtn.style.display = 'none';
+    }
+  }
+  nextTick();
+}
+function showEvent(ev, logA, logB, playAudio=false) {
+  let el = document.createElement('div');
+  el.className = "event";
+  let posClass = ev.autor ? `pos-${ev.autor.pos}` : "";
+  let timeStr = `<span style="color:#444;font-weight:500;">(${ev.minuto}')</span>`;
+  if(ev.type==='goal') {
+    el.innerHTML = `${timeStr} <span class="goal-event"><span class="${posClass}">${ev.autor.nome} (${ev.autor.camisa||""})</span> Gol!</span> <span class="assist-label">Assist: <span class="pos-${ev.assist?.pos||''}">${ev.assist?.nome||''} (${ev.assist?.camisa||""})</span></span>`;
+  } else if(ev.type==='yellow') {
+    el.innerHTML = `${timeStr} <span class="card-yellow">Cartão Amarelo: <span class="${posClass}">${ev.autor.nome} (${ev.autor.camisa||""})</span></span>`;
+  } else if(ev.type==='red') {
+    el.innerHTML = `${timeStr} <span class="card-red">Cartão Vermelho: <span class="${posClass}">${ev.autor.nome} (${ev.autor.camisa||""})</span></span>`;
+  } else if(ev.type==='injury') {
+    el.innerHTML = `${timeStr} <span class="injury-event">Lesão: <span class="${posClass}">${ev.autor.nome} (${ev.autor.camisa||""})</span></span>`;
+  }
+  if(ev.time==='A') logA.appendChild(el);
+  else logB.appendChild(el);
+}
+function showMVP(jogadoresMatch) {
+  let mvpArea = document.getElementById('mvpArea');
+  let mvp = jogadoresMatch.reduce((best,j)=>{
+    let val = (j.gols||0)+(j.ass||0);
+    let bestVal = (best.gols||0)+(best.ass||0);
+    return val>bestVal?j:best;
+  },jogadoresMatch[0]);
+  mvpArea.innerHTML = `
+    <div class="mvp-anim">
+      <img src="mvp.png" class="mvp-img" alt="MVP">
+      <div>
+        <div class="mvp-name">${mvp.nome} <span class="pos-${mvp.pos}">(${mvp.pos})</span> <span style="font-size:0.8em">Camisa ${mvp.camisa}</span></div>
+        <div>Gols: <b>${mvp.gols||0}</b> &nbsp;|&nbsp; Assistências: <b>${mvp.ass||0}</b></div>
+        <div style="font-size:1.1em;margin-top:6px;color:#444;">MELHOR DA PARTIDA!</div>
+      </div>
+    </div>
+  `;
+}
+function atualizaTabela(idxA, idxB, golsA, golsB) {
+  let tA = tabela[idxA], tB = tabela[idxB];
+  tA.jogos++; tB.jogos++;
+  tA.gp += golsA; tA.gc += golsB;
+  tB.gp += golsB; tB.gc += golsA;
+  tA.saldo = tA.gp-tA.gc; tB.saldo = tB.gp-tB.gc;
+  if(golsA > golsB) { tA.pts += 3; tA.v++; tB.d++; }
+  else if(golsB > golsA) { tB.pts += 3; tB.v++; tA.d++; }
+  else { tA.pts++; tB.pts++; tA.e++; tB.e++; }
+}
+function renderTabela() {
+  let tableDiv = document.getElementById('table');
+  let tCopy = JSON.parse(JSON.stringify(tabela));
+  tCopy.sort((a,b)=>{
+    if(b.pts!==a.pts) return b.pts-a.pts;
+    if(b.v!==a.v) return b.v-a.v;
+    if(b.saldo!==a.saldo) return b.saldo-a.saldo;
+    if(b.gp!==a.gp) return b.gp-a.gp;
+    return a.gc-b.gc;
+  });
+  let html = `<table><thead><tr>
+    <th>#</th>
+    <th>Clube</th>
+    <th>J</th><th>V</th><th>E</th><th>D</th>
+    <th>GP</th><th>GC</th><th>Saldo</th><th>Pts</th></tr></thead><tbody>`;
+  tCopy.forEach((cl,i) => {
+    let trClass = "";
+    if(i<4) trClass="tr-blue";
+    else if(i<6) trClass="tr-yellow";
+    else if(i<12) trClass="tr-green";
+    else if(i>=15) trClass="tr-red";
+    html += `<tr class="${trClass}">
+      <td>${i+1}</td>
+      <td><span class="club-cell"><img class="club-logo-table" src="${cl.logo}" alt="logo"> ${cl.clube}</span></td>
+      <td>${cl.jogos}</td>
+      <td>${cl.v}</td>
+      <td>${cl.e}</td>
+      <td>${cl.d}</td>
+      <td>${cl.gp}</td>
+      <td>${cl.gc}</td>
+      <td>${cl.saldo}</td>
+      <td>${cl.pts}</td>
+    </tr>`;
+  });
+  html += "</tbody></table>";
+  tableDiv.innerHTML = html;
+}
+populateTeams();
+renderTabela();
+let isNight = false;
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', () => {
+  isNight = !isNight;
+  document.body.classList.toggle('night', isNight);
+  themeToggle.textContent = isNight ? "☀️ Claro" : "🌙 Noturno";
+});
+</script>
+</body>
+</html>
